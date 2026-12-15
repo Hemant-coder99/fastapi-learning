@@ -1,0 +1,3 @@
+to run fastapi program :
+
+=== uv run fastapi dev app/main.py 
