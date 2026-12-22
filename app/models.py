@@ -24,6 +24,10 @@ class user(Base):
     password=Column(String,nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=text('now()'))
     
+class vote(Base):
+    __tablename__="votes"
 
+    user_id=Column(Integer,ForeignKey("users.id",ondelete="CASCADE"),primary_key=True)
+    post_id=Column(Integer,ForeignKey("posts.id",ondelete="CASCADE"),primary_key=True)
     
 

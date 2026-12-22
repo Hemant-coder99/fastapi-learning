@@ -4,12 +4,13 @@ from . import schemas,models,database
 from fastapi import Depends,status,HTTPException
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
+from .configs import setting
 
 oauth2_schemas=OAuth2PasswordBearer(tokenUrl='login')
 
-SECRET_KEY="DJHFGSJDHDFKJSHAKJASHDKUAEBFASBFUERFBAJKSFNKJHAEWIRW3WK445RSAKJFKJAS"
-ALGORITHM="HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES=30
+SECRET_KEY=setting.secret_key
+ALGORITHM=setting.algorithm
+ACCESS_TOKEN_EXPIRE_MINUTES=setting.access_token_expire_minutes
 
 def create_access_token(data:dict):
     to_encode=data.copy()

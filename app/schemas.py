@@ -1,7 +1,7 @@
-from pydantic import BaseModel ,EmailStr
+from pydantic import BaseModel ,EmailStr,Field
 from datetime import datetime,date
 from typing import Optional
-
+from pydantic import BaseModel, ConfigDict
 
 #for pydantic 
 
@@ -35,6 +35,11 @@ class Post(PostBase):
     class Config:
         orm_mode = True
 
+class postout(BaseModel):
+    Post:Post
+    votes:int
+    model_config = ConfigDict(from_attributes=True)
+
 class userCreated(BaseModel):
     
     email:EmailStr
@@ -54,3 +59,9 @@ class Token(BaseModel):
 
 class TokenData(BaseModel):
     id:Optional[int]=None
+
+
+class vote(BaseModel):
+    post_id:int
+    dir: int = Field(ge=0, le=1)
+    

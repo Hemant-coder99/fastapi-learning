@@ -2,7 +2,9 @@ from fastapi import FastAPI,Response,status,HTTPException,Depends,APIRouter
 from .. import models , schemas ,utils,oauth2
 from ..database import engine, get_db
 from sqlalchemy.orm import Session
+from sqlalchemy import func
 from fastapi.params import Body
+from typing import Optional
 
 
 router=APIRouter(
@@ -38,23 +40,39 @@ def create_post(post:schemas.PostCreate,db:Session=Depends(get_db),current_user:
 #     cur.execute("""SELECT * FROM posts WHERE id=%s""",(str(id)))
 #     post=cur.fetchone()
 #     return post
-@router.get("/{id}",response_model=schemas.Post)
+#
+@router.get("/all",response_model=list[schemas.postout])
+def get_essential(db:Session=Depends(get_db),current_user: models.user =Depends(oauth2.get_current_user),limit:int=10,skip:int=0,search:Optional[str]=""):
+    # cur.execute("""SELECT * FROM posts;""")
+    # post=cur.fetchall()
+    
+    # post=db.query(models.Post).filter(models.Post.title.contains(search)).limit(limit).offset(skip).all()
+    
+    
+    result=db.query(models.Post,func.count(models.vote.post_id).label("votes")).join(models.vote,models.vote.post_id==models.Post.id,isouter=True).group_by(models.Post.id).filter(models.Post.title.contains(search)).limit(limit).offset(skip).all()
+    
+    
+    return  result
+#
+@router.get("/{id}",response_model=schemas.postout)
 def get_post(id:int,response=Response,db:Session=Depends(get_db),current_user: models.user =Depends(oauth2.get_current_user)):
     # cur.execute("""SELECT * FROM posts WHERE id=%s""",(str(id)))
     # post=cur.fetchone()
 
     #sqlalchemy
-    post=db.query(models.Post).filter(models.Post.id== id).first()
+    # post=db.query(models.Post).filter(models.Post.id== id).first()
+    post=db.query(models.Post,func.count(models.vote.post_id).label("votes")).join(models.vote,models.vote.post_id==models.Post.id,isouter=True).group_by(models.Post.id).filter(models.Post.id== id).first()
     
     
-
     if not post:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail="not found")
         # response.status_code=status.HTTP_404_NOT_FOUND
         # return {"message ":"not found"}
 
     
-    return {"message": post}
+    return  post
+
+
 
 # def find_index(id:int):
 #     for index,item in enumerate(my_posts):
