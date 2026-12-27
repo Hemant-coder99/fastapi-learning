@@ -1,9 +1,8 @@
 from pydantic_settings import BaseSettings
 
-import os
 
-print("Current directory:", os.getcwd())
-print("Env file exists:", os.path.exists(".env"))
+
+
 
 
 class settings(BaseSettings):

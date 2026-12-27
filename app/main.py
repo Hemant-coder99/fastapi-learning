@@ -4,7 +4,7 @@ from .database import engine
 from .routers import post,user,auths,vote
 from .configs import setting
 
-print(setting.database_username)
+
 
 
 
